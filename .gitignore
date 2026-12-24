@@ -1,0 +1,7 @@
+/rclone
+/rclone-wunder
+/rclone-wunder-*
+/dist/
+/go.work
+/go.work.sum
+.superpowers/
