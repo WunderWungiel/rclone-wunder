@@ -25,6 +25,13 @@ sha256sum --check --ignore-missing SHA256SUMS &&
 /opt/rclone-wunder/rclone version
 ```
 
+The file has to be called `rclone`, because that is the name restic looks
+for. To run it on the host as well, add a symlink:
+
+```console
+sudo ln -s /opt/rclone-wunder/rclone /usr/local/bin/rclone-wunder
+```
+
 For a given release, use `releases/download/v1.76.0-wunder.1` in the URL.
 
 ## Backrest in Docker
@@ -73,14 +80,34 @@ repos out next to this one and create a workspace (it is git-ignored):
 go work init . ../rclone-chomikuj ../rclone-dfiley ../rclone-telegram ../rclone-terabox
 ```
 
-## Release
+## Update a backend and release
 
-1. Tag the changed backend (`vX.Y.Z`) and push the tag.
-2. Here, run `go get github.com/WunderWungiel/rclone-<name>@vX.Y.Z` and
-   `go mod tidy`, or merge the Dependabot pull request.
-3. Tag this repo `<rclone version>-wunder.N`, such as `v1.76.0-wunder.1`,
-   and push the tag. CI builds the binaries and publishes them with a
-   `SHA256SUMS` file. `rclone version` reports the tag.
+The backend repos need no tags or releases; `go.mod` pins a commit of
+each one.
 
-When bumping rclone itself, bump it in the four backend repos as well, so
-their tests run against the version that ships here.
+1. Push the change to the backend's `main`.
+2. Here, pull it in, test and push:
+
+   ```console
+   GOPRIVATE='github.com/WunderWungiel/*' go get github.com/WunderWungiel/rclone-<name>@main
+   go mod tidy
+   go test ./...
+   git commit -am "Update <name>"
+   git push
+   ```
+
+   `GOPRIVATE` fetches the backends straight from GitHub, because the Go
+   module proxy can take a while to notice a new commit.
+3. Tag `<rclone version>-wunder.N`, counting N up, and push the tag:
+
+   ```console
+   git tag v1.76.0-wunder.2
+   git push origin v1.76.0-wunder.2
+   ```
+
+   CI builds the binaries and publishes them with a `SHA256SUMS` file.
+   `rclone version` reports the tag.
+
+Dependabot opens pull requests for new rclone versions. When bumping
+rclone, bump it in the four backend repos as well, so their tests run
+against the version that ships here.
