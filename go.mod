@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/WunderWungiel/rclone-chomikuj v0.0.0-20261224090609-2a994d40adda
-	github.com/WunderWungiel/rclone-dfiley v0.0.0-20261224090609-3c3e47935d1d
+	github.com/WunderWungiel/rclone-dfiley v0.0.0-20261224101122-99ed3c714f4b
 	github.com/WunderWungiel/rclone-telegram v0.0.0-20261224090608-15e69eb85b82
 	github.com/WunderWungiel/rclone-terabox v0.0.0-20261224090609-fc2d7acc6d89
 	github.com/rclone/rclone v1.76.1
