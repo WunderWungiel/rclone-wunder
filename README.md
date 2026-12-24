@@ -11,61 +11,59 @@ It replaces stock rclone completely. The backends, their tests and their
 docs live in the repos above; this one only builds and releases them
 together.
 
-## Install or update on a server
+## Backrest in Docker
 
-Download the build for your architecture (`amd64` or `arm64`) and the
-checksums, verify, and install:
+Keep the binary next to your compose file and mount it over the rclone
+that comes with the image:
+
+```yaml
+services:
+  backrest:
+    volumes:
+      - ./rclone-wunder:/usr/bin/rclone:ro
+      - ./rclone:/root/.config/rclone
+```
+
+restic then uses it by itself, so remove any old `-o rclone.program=...`
+flags from your repositories. One `rclone.conf` holds all the remotes.
+Keep its directory writable, because backends save refreshed logins
+there.
+
+### Download or update
+
+In the compose file's folder, with `arch` set to `amd64` or `arm64`:
 
 ```console
 arch=amd64
 url=https://github.com/WunderWungiel/rclone-wunder/releases/latest/download
 curl -fLO "$url/rclone-wunder-linux-$arch" -fLO "$url/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS &&
-  sudo install -D -o root -g root -m 0755 "rclone-wunder-linux-$arch" /opt/rclone-wunder/rclone
-/opt/rclone-wunder/rclone version
-```
-
-The file has to be called `rclone`, because that is the name restic looks
-for. To run it on the host as well, add a symlink:
-
-```console
-sudo ln -s /opt/rclone-wunder/rclone /usr/local/bin/rclone-wunder
+  chmod 755 "rclone-wunder-linux-$arch" &&
+  mv "rclone-wunder-linux-$arch" rclone-wunder
 ```
 
 For a given release, use `releases/download/v1.76.0-wunder.1` in the URL.
 
-## Backrest in Docker
+The first time, download the binary before you start the container, or
+Docker may create an empty folder in its place. Then run:
 
-Mount the directory and put it first in `PATH`. restic then finds this
-rclone by itself, so no repository needs an `-o rclone.program` flag:
-
-```yaml
-services:
-  backrest:
-    environment:
-      - PATH=/opt/rclone-wunder:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-    volumes:
-      - /opt/rclone-wunder:/opt/rclone-wunder:ro
-      - ./rclone:/root/.config/rclone
+```console
+docker compose up -d
 ```
 
-Check it with `docker compose exec backrest rclone version`. One
-`rclone.conf` holds all the remotes. Keep its directory writable, because
-backends save refreshed logins there.
+After an update, restart the container while no backup is running. Until
+then it keeps using the old binary:
 
-After an update, the next restic run uses the new binary without a
-container restart. That is why the *directory* is mounted: a mount of
-the single file would keep showing the old binary until the container is
-restarted.
+```console
+docker compose restart backrest
+docker compose exec backrest rclone version
+```
 
-Remove any old `-o rclone.program=...` flags from your repositories. To
-keep using the flag instead of `PATH`, set it to
-`/opt/rclone-wunder/rclone`.
+## Without Docker
 
-## Backrest without Docker
-
-Install it as `/usr/local/bin/rclone` instead, or anywhere else on
-Backrest's `PATH`.
+Download the binary the same way and put it on the `PATH` of restic or
+Backrest as `rclone`, or point restic at it with
+`-o rclone.program=/path/to/rclone-wunder`.
 
 ## Build
 
