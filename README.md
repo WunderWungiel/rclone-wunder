@@ -13,15 +13,19 @@ together.
 
 ## Install or update on a server
 
+Download the build for your architecture (`amd64` or `arm64`) and the
+checksums, verify, and install:
+
 ```console
-curl -fsSLO https://raw.githubusercontent.com/WunderWungiel/rclone-wunder/main/scripts/deploy.sh
-sudo bash deploy.sh                    # latest release
-sudo bash deploy.sh v1.76.0-wunder.1   # or a given one
+arch=amd64
+url=https://github.com/WunderWungiel/rclone-wunder/releases/latest/download
+curl -fLO "$url/rclone-wunder-linux-$arch" -fLO "$url/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS &&
+  sudo install -D -o root -g root -m 0755 "rclone-wunder-linux-$arch" /opt/rclone-wunder/rclone
+/opt/rclone-wunder/rclone version
 ```
 
-This downloads the build for the host's architecture (amd64 or arm64),
-checks its SHA256, installs it as `/opt/rclone-wunder/rclone` and prints
-its version. Set `INSTALL_DIR` to install elsewhere.
+For a given release, use `releases/download/v1.76.0-wunder.1` in the URL.
 
 ## Backrest in Docker
 
@@ -53,8 +57,8 @@ keep using the flag instead of `PATH`, set it to
 
 ## Backrest without Docker
 
-Install to a directory on Backrest's `PATH`, for example
-`sudo INSTALL_DIR=/usr/local/bin bash deploy.sh`.
+Install it as `/usr/local/bin/rclone` instead, or anywhere else on
+Backrest's `PATH`.
 
 ## Build
 
